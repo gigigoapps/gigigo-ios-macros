@@ -19,8 +19,8 @@ let package = Package(
         ),
     ],
     dependencies: [
-        // Depend on SwiftSyntax 509.1.1 to align with Xcode 16+ toolchains
-        .package(url: "https://github.com/apple/swift-syntax.git", from: "509.1.1"),
+        // Accept every SwiftSyntax major from 509 to 604 so clients on newer toolchains are not pinned to 509
+        .package(url: "https://github.com/apple/swift-syntax.git", "509.1.1"..<"605.0.0"),
     ],
     targets: [
         // Targets are the basic building blocks of a package, defining a module or a test suite.

@@ -16,8 +16,8 @@ public struct LogManagerMacro: DeclarationMacro {
         in context: some MacroExpansionContext
     ) throws -> [DeclSyntax] {
         guard
-            let subsystem = node.argumentList.first(where: { $0.label?.text == "subsystem" }),
-            let category = node.argumentList.first(where: { $0.label?.text == "category" })
+            let subsystem = node.macroArguments.first(where: { $0.label?.text == "subsystem" }),
+            let category = node.macroArguments.first(where: { $0.label?.text == "category" })
         else {
             fatalError("compiler bug: the macro does not have the correct arguments (subsystem, category)")
         }
@@ -76,7 +76,7 @@ public struct LogDebugMacro: ExpressionMacro {
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
     ) -> ExprSyntax {
-        guard let argument = node.argumentList.first?.expression else {
+        guard let argument = node.macroArguments.first?.expression else {
             fatalError("compiler bug: the macro does not have any arguments")
         }
         let expression: ExprSyntax =
@@ -97,7 +97,7 @@ public struct LogInfoMacro: ExpressionMacro {
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
     ) -> ExprSyntax {
-        guard let argument = node.argumentList.first?.expression else {
+        guard let argument = node.macroArguments.first?.expression else {
             fatalError("compiler bug: the macro does not have any arguments")
         }
         let expression: ExprSyntax =
@@ -118,7 +118,7 @@ public struct LogWarnMacro: ExpressionMacro {
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
     ) -> ExprSyntax {
-        guard let argument = node.argumentList.first?.expression else {
+        guard let argument = node.macroArguments.first?.expression else {
             fatalError("compiler bug: the macro does not have any arguments")
         }
         let expression: ExprSyntax =
@@ -139,7 +139,7 @@ public struct LogErrorMacro: ExpressionMacro {
         of node: some FreestandingMacroExpansionSyntax,
         in context: some MacroExpansionContext
     ) -> ExprSyntax {
-        guard let argument = node.argumentList.first?.expression else {
+        guard let argument = node.macroArguments.first?.expression else {
             fatalError("compiler bug: the macro does not have any arguments")
         }
         let expression: ExprSyntax =
@@ -152,6 +152,17 @@ public struct LogErrorMacro: ExpressionMacro {
         }()
         """
         return expression
+    }
+}
+
+extension FreestandingMacroExpansionSyntax {
+    /// `argumentList` was renamed to `arguments` in SwiftSyntax 510; this keeps both majors building without deprecation warnings.
+    var macroArguments: LabeledExprListSyntax {
+#if canImport(SwiftSyntax510)
+        arguments
+#else
+        argumentList
+#endif
     }
 }
 
